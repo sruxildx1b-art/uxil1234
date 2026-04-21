@@ -1,19 +1,60 @@
-// 할일 데이터 관리 함수
+// 전역 상태
+let tasks = [];
+
 // loadTasks() - localStorage에서 할일 목록 불러오기
-// saveTasks() - 할일 목록을 localStorage에 저장
-// renderTasks() - 현재 필터링된 할일 목록을 화면에 표시
+function loadTasks() {
+  try {
+    const stored = localStorage.getItem('todo-tasks');
+    if (!stored) {
+      return [];
+    }
+    return JSON.parse(stored);
+  } catch (e) {
+    console.error('localStorage 파싱 실패:', e);
+    return [];
+  }
+}
 
-// 할일 CRUD 함수
-// addTask() - 새 할일 추가
-// deleteTask() - 할일 삭제
-// toggleComplete() - 할일 완료/미완료 토글
-// editTask() - 할일 편집
+// saveTasks(tasks) - 할일 목록을 localStorage에 저장
+function saveTasks(tasksToSave) {
+  localStorage.setItem('todo-tasks', JSON.stringify(tasksToSave));
+}
 
-// 필터 및 UI 업데이트 함수
-// filterTasks() - 카테고리별 필터링
-// updateProgress() - 전체 진행률 계산 및 표시
+// addTask(text, category) - 새 할일 추가
+function addTask(text, category) {
+  const trimmedText = text.trim();
+  if (!trimmedText) {
+    return;
+  }
+
+  const newTask = {
+    id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+    text: trimmedText,
+    category: category,
+    completed: false,
+    createdAt: new Date().toISOString()
+  };
+
+  tasks.push(newTask);
+  saveTasks(tasks);
+}
+
+// deleteTask(id) - id로 해당 task 찾아 배열에서 제거
+function deleteTask(id) {
+  tasks = tasks.filter(task => task.id !== id);
+  saveTasks(tasks);
+}
+
+// toggleComplete(id) - id로 해당 task의 completed 값을 반전
+function toggleComplete(id) {
+  const task = tasks.find(task => task.id === id);
+  if (task) {
+    task.completed = !task.completed;
+    saveTasks(tasks);
+  }
+}
 
 document.addEventListener('DOMContentLoaded', function() {
-  // 초기화 코드는 여기에 작성될 예정입니다
-  console.log('앱이 준비되었습니다.');
+  tasks = loadTasks();
+  console.log('로드된 할일:', tasks);
 });
