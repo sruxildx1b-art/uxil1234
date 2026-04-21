@@ -250,6 +250,35 @@ body {
   border: none !important;
 }
 
+.edit-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.edit-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.edit-select {
+  padding: 8px 12px;
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: var(--color-white);
+}
+
+.edit-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

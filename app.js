@@ -94,6 +94,7 @@ function setupEventListeners() {
   const categorySelect = document.getElementById('category-select');
   const filterBtns = document.querySelectorAll('.filter-btn');
   const taskList = document.getElementById('task-list');
+  const clearCompletedBtn = document.getElementById('clear-completed-btn');
 
   // 추가 버튼 클릭
   addBtn.addEventListener('click', () => {
@@ -129,7 +130,7 @@ function setupEventListeners() {
     });
   });
 
-  // 체크박스, 삭제 버튼 이벤트 (event delegation)
+  // 체크박스, 삭제, 편집 버튼 이벤트 (event delegation)
   taskList.addEventListener('change', (e) => {
     if (e.target.classList.contains('task-checkbox')) {
       const taskId = e.target.closest('.task-item').getAttribute('data-id');
@@ -140,11 +141,89 @@ function setupEventListeners() {
   });
 
   taskList.addEventListener('click', (e) => {
+    const taskItem = e.target.closest('.task-item');
+    if (!taskItem) return;
+
+    const taskId = taskItem.getAttribute('data-id');
+
     if (e.target.classList.contains('delete-btn')) {
-      const taskId = e.target.closest('.task-item').getAttribute('data-id');
       deleteTask(taskId);
       renderTasks(currentFilter);
       updateProgress();
+    } else if (e.target.classList.contains('edit-btn')) {
+      editTask(taskId);
+    }
+  });
+
+  // 완료 항목 일괄 삭제
+  if (clearCompletedBtn) {
+    clearCompletedBtn.addEventListener('click', () => {
+      tasks = tasks.filter(t => !t.completed);
+      saveTasks(tasks);
+      renderTasks(currentFilter);
+      updateProgress();
+    });
+  }
+
+  // 초기 포커스
+  taskInput.focus();
+}
+
+// editTask(id) - 인라인 편집
+function editTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+
+  const taskItem = document.querySelector(`[data-id="${id}"]`);
+  const taskText = taskItem.querySelector('.task-text');
+  const categoryBadge = taskItem.querySelector('.category-badge');
+
+  // input 생성
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'edit-input';
+  input.value = task.text;
+
+  // category select 생성
+  const select = document.createElement('select');
+  select.className = 'edit-select';
+  ['업무', '개인', '공부'].forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.textContent = cat;
+    if (cat === task.category) option.selected = true;
+    select.appendChild(option);
+  });
+
+  // 기존 요소 교체
+  taskText.replaceWith(input);
+  categoryBadge.replaceWith(select);
+
+  input.focus();
+  input.select();
+
+  // 저장 함수
+  function saveEdit() {
+    const newText = input.value.trim();
+    const newCategory = select.value;
+
+    if (newText) {
+      task.text = newText;
+      task.category = newCategory;
+      saveTasks(tasks);
+      renderTasks(currentFilter);
+    } else {
+      renderTasks(currentFilter);
+    }
+  }
+
+  // 이벤트 리스너
+  input.addEventListener('blur', saveEdit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      saveEdit();
+    } else if (e.key === 'Escape') {
+      renderTasks(currentFilter);
     }
   });
 }
@@ -160,10 +239,22 @@ function updateProgress() {
 
   if (progressFill) {
     progressFill.style.width = percentage + '%';
+    // 100% 시 초록색으로 변경
+    if (percentage === 100 && total > 0) {
+      progressFill.style.backgroundColor = var(--color-success);
+    } else {
+      progressFill.style.backgroundColor = '';
+    }
   }
 
   if (progressText) {
-    progressText.textContent = `${completed}/${total} 완료`;
+    if (total === 0) {
+      progressText.textContent = '할일을 추가해보세요';
+    } else if (percentage === 100) {
+      progressText.textContent = '🎉 모두 완료했어요!';
+    } else {
+      progressText.textContent = `${completed}/${total} 완료 (${percentage}%)`;
+    }
   }
 }
 
