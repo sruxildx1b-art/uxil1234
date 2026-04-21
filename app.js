@@ -87,6 +87,14 @@ function renderTasks(filterCategory = '전체') {
   });
 }
 
+// shake 애니메이션 처리
+function shakeInput(input) {
+  input.classList.add('shake');
+  setTimeout(() => {
+    input.classList.remove('shake');
+  }, 400);
+}
+
 // 이벤트 리스너 등록
 function setupEventListeners() {
   const taskInput = document.getElementById('task-input');
@@ -96,27 +104,30 @@ function setupEventListeners() {
   const taskList = document.getElementById('task-list');
   const clearCompletedBtn = document.getElementById('clear-completed-btn');
 
-  // 추가 버튼 클릭
-  addBtn.addEventListener('click', () => {
+  // 추가 로직 (재사용)
+  function handleAddTask() {
     const text = taskInput.value;
     const category = categorySelect.value;
+
+    if (!text.trim()) {
+      shakeInput(taskInput);
+      return;
+    }
+
     addTask(text, category);
     renderTasks(currentFilter);
     updateProgress();
     taskInput.value = '';
     taskInput.focus();
-  });
+  }
+
+  // 추가 버튼 클릭
+  addBtn.addEventListener('click', handleAddTask);
 
   // input에서 Enter 키
   taskInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
-      const text = taskInput.value;
-      const category = categorySelect.value;
-      addTask(text, category);
-      renderTasks(currentFilter);
-      updateProgress();
-      taskInput.value = '';
-      taskInput.focus();
+      handleAddTask();
     }
   });
 
@@ -236,12 +247,13 @@ function updateProgress() {
 
   const progressFill = document.getElementById('progress-fill');
   const progressText = document.getElementById('progress-text');
+  const clearCompletedBtn = document.getElementById('clear-completed-btn');
 
   if (progressFill) {
     progressFill.style.width = percentage + '%';
     // 100% 시 초록색으로 변경
     if (percentage === 100 && total > 0) {
-      progressFill.style.backgroundColor = var(--color-success);
+      progressFill.style.backgroundColor = '#10B981';
     } else {
       progressFill.style.backgroundColor = '';
     }
@@ -255,6 +267,11 @@ function updateProgress() {
     } else {
       progressText.textContent = `${completed}/${total} 완료 (${percentage}%)`;
     }
+  }
+
+  // 완료 항목이 없으면 버튼 비활성화
+  if (clearCompletedBtn) {
+    clearCompletedBtn.disabled = completed === 0;
   }
 }
 
